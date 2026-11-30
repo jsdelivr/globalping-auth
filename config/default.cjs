@@ -6,6 +6,8 @@ module.exports = {
 		directusHost: 'https://dash-directus.globalping.io',
 		port: 13110,
 		processes: 1,
+		trustedProxies: [],
+		cloudflareSharedSecret: '',
 		session: {
 			cookieName: 'dash_session_token',
 			cookieSecret: '',

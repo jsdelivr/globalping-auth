@@ -4,6 +4,9 @@ import cluster from 'node:cluster';
 import { scopedLogger } from './lib/logger.js';
 import { createServer } from './lib/server.js';
 
+// Validate the trusted proxy configuration before starting cluster workers.
+import './lib/client-ip.js';
+
 const logger = scopedLogger('index');
 const port = process.env['PORT'] ?? config.get<number>('server.port');
 const workerCount = config.get<number>('server.processes');

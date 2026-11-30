@@ -37,5 +37,7 @@ Most IDEs have plugins integrating the used linter (eslint), including support f
 - `ELASTIC_APM_SECRET_TOKEN={value}` used in production to send APM metrics to elastic
 - `ELASTIC_SEARCH_URL={value}` used in production to send logs to elastic
 - `SERVER_SESSION_COOKIE_SECRET={value}` used to read the shared session cookie
+- `SERVER_TRUSTED_PROXIES` is a JSON array of additional trusted proxy IPs, CIDRs, or range names, such as `["uniquelocal","192.0.2.10"]`. It defaults to `[]`. Loopback and link-local addresses are always trusted.
+- `SERVER_CLOUDFLARE_SHARED_SECRET` gives a valid `CF-Connecting-IP` priority when the request carries a matching `Cloudflare-Shared-Secret` header.
 - `REDIS_URL` used in production to set the redis URL including credentials
 - `DB_CONNECTION_HOST`, `DB_CONNECTION_USER`, `DB_CONNECTION_PASSWORD`, and `DB_CONNECTION_DATABASE` database connection details
