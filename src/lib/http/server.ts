@@ -17,6 +17,7 @@ import { registerOAuthRoutes } from '../../oauth/route/index.js';
 import { errorHandler } from './error-handler.js';
 import { defaultJson } from './middleware/default-json.js';
 import { errorHandlerMw } from './middleware/error-handler.js';
+import { requestIp } from './middleware/request-ip.js';
 
 apmAgent.addTransactionFilter(apmUtils.transactionFilter({
 	keepResponse: [ 'location' ],
@@ -49,6 +50,7 @@ registerHealthRoute(rootRouter);
 registerOAuthRoutes(rootRouter);
 
 app
+	.use(requestIp)
 	.use(responseTime())
 	.use(koaFavicon(`${publicPath}/favicon.ico`))
 	.use(compress({ br: { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } }, gzip: { level: 3 }, deflate: false }))
