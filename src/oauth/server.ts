@@ -119,8 +119,10 @@ class ExtendedOAuthServer extends OAuthServer {
 	async introspect (request: OAuthRequest, response: OAuthResponse) {
 		const { token: tokenValue } = request.body as IntrospectionRequest;
 		const token = await this.model.getAnyToken(tokenValue);
+		const today = new Date();
+		today.setHours(0, 0, 0, 0);
 
-		if (!token) {
+		if (!token || (token.expire && token.expire < today)) {
 			response.body = {
 				active: false,
 			};
