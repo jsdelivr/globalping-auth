@@ -74,12 +74,21 @@ export default class OAuthModel implements AuthorizationCodeModel, RefreshTokenM
 			return null;
 		}
 
+		const { expire } = token;
+		let refreshTokenExpiresAt = expire;
+
+		// The stored date is the last day the refresh token can be redeemed.
+		if (expire && token.type === 'refresh_token') {
+			const nextMidnight = new Date(expire.getFullYear(), expire.getMonth(), expire.getDate() + 1);
+			refreshTokenExpiresAt = new Date(nextMidnight.getTime() - 1);
+		}
+
 		return {
 			client,
 			refreshToken,
 			scope: token.scopes,
 			user: { id: token.user_created, accountId: token.account_id },
-			...token.expire ? { refreshTokenExpiresAt: token.expire } : {},
+			...refreshTokenExpiresAt ? { refreshTokenExpiresAt } : {},
 		};
 	}
 
