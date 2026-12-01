@@ -1041,6 +1041,36 @@ describe('OAuth', () => {
 			expect(introspectResponse.body).to.not.have.property('organization');
 		});
 
+		it('should return inactive for an expired token', async () => {
+			const tokenResponse = await defaultTokenRequest(client1);
+			expect(tokenResponse.status).to.equal(200);
+			const accessToken = tokenResponse.body.access_token;
+
+			await sql('gp_tokens')
+				.where({ value: createHash('sha256').update(base32.decode(accessToken.toUpperCase())).digest('base64') })
+				.update({ expire: new Date(Date.now() - 24 * 60 * 60 * 1000) });
+
+			const introspectResponse = await introspectToken(accessToken, client1);
+
+			expect(introspectResponse.status).to.equal(200);
+			expect(introspectResponse.body).to.deep.equal({ active: false });
+		});
+
+		it('should return active for a token that expires today or never', async () => {
+			const tokenResponse = await defaultTokenRequest(client1);
+			expect(tokenResponse.status).to.equal(200);
+			const accessToken = tokenResponse.body.access_token;
+			const where = { value: createHash('sha256').update(base32.decode(accessToken.toUpperCase())).digest('base64') };
+
+			await sql('gp_tokens').where(where).update({ expire: new Date() });
+			const todayResponse = await introspectToken(accessToken, client1);
+			expect(todayResponse.body).to.have.property('active', true);
+
+			await sql('gp_tokens').where(where).update({ expire: null });
+			const neverResponse = await introspectToken(accessToken, client1);
+			expect(neverResponse.body).to.have.property('active', true);
+		});
+
 		it('should return inactive for an invalid token', async () => {
 			const introspectResponse = await introspectToken('invalid_token', client1);
 
