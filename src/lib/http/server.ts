@@ -43,6 +43,21 @@ rootRouter.get('/', '/', (ctx) => {
 	};
 });
 
+// GET /.well-known/security.txt
+rootRouter.get('/.well-known/security.txt', '/.well-known/security.txt', (ctx) => {
+	const expires = new Date(Date.now() + 180 * 24 * 60 * 60 * 1000);
+
+	ctx.type = 'text/plain';
+	ctx.body = `Contact: mailto:d@globalping.io\nExpires: ${expires.toISOString()}\n`;
+	ctx.set('Cache-Control', 'public, max-age=3600');
+});
+
+// GET /security.txt
+rootRouter.get('/security.txt', '/security.txt', (ctx) => {
+	ctx.status = 301;
+	ctx.redirect('/.well-known/security.txt');
+});
+
 // GET /health
 registerHealthRoute(rootRouter);
 
