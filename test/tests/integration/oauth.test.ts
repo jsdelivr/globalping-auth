@@ -318,6 +318,25 @@ describe('OAuth', () => {
 			expect(res.headers).to.have.property('location').that.includes(`state=someRandomState`);
 		});
 
+		it('should retry a cross-site authorization on the same site before starting GitHub login', async () => {
+			const res = await defaultAuthorizationRequest(client1, { 'cookie': '', 'Sec-Fetch-Site': 'cross-site' }, { state: 'a+b&c' });
+			expect(res.status).to.equal(302);
+
+			const redirect = new URL(res.headers['location']!);
+			expect(redirect.origin + redirect.pathname).to.equal('https://dash-directus.globalping.io/redirect');
+			const retry = new URL(redirect.searchParams.get('url')!);
+			expect(retry.href).to.equal(`https://auth.globalping.io${authorizationEndpoint}${new URL(res.request.url).search}`);
+
+			const path = retry.pathname + retry.search;
+			const signedIn = await requestAgent.get(path).set('Sec-Fetch-Site', 'same-site').set('Cookie', `dash_session_token=${user1Cookie}`);
+			expect(signedIn.headers['location']).to.include('https://dash.globalping.io/authorize/');
+
+			const signedOut = await requestAgent.get(path).set('Sec-Fetch-Site', 'same-site');
+			const login = new URL(signedOut.headers['location']!);
+			expect(login.origin + login.pathname).to.equal('https://dash-directus.globalping.io/auth/login/github');
+			expect(login.searchParams.get('redirect')).to.equal(redirect.pathname + redirect.search);
+		});
+
 		it('should redirect to the login page if the user does not have a valid session', async () => {
 			const res = await defaultAuthorizationRequest(client1, {
 				cookie: '',
