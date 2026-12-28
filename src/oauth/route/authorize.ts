@@ -9,7 +9,14 @@ type StateObject = { state?: string } | undefined;
 const handle = (options: OAuthRouteOptions) => {
 	return async (ctx: ExtendedContext): Promise<void> => {
 		if (!ctx.state.user || ctx.state.user.authMode !== 'cookie') {
-			return ctx.redirect(`${options.directusHost}/auth/login/github?redirect=${encodeURIComponent(`/redirect?url=${encodeURIComponent(`${options.serverHost}${ctx.url}`)}`)}`);
+			const redirect = `/redirect?url=${encodeURIComponent(`${options.serverHost}${ctx.url}`)}`;
+
+			// The Directus page starts a same-site navigation so the browser can send the SameSite=Strict session cookie.
+			if (ctx.method === 'GET' && ctx.get('Sec-Fetch-Site') === 'cross-site') {
+				return ctx.redirect(`${options.directusHost}${redirect}`);
+			}
+
+			return ctx.redirect(`${options.directusHost}/auth/login/github?redirect=${encodeURIComponent(redirect)}`);
 		}
 
 		const user = ctx.state.user;
